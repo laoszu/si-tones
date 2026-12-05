@@ -34,22 +34,12 @@ si-tone/
 
 ## Setup
 
-```bash
-python3.13 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
+Dependencies are managed with [uv](https://docs.astral.sh/uv/):
 
-Verify:
 ```bash
-python --version
-which pip
-echo $VIRTUAL_ENV
-```
-
-Deactivate:
-```bash
-deactivate
+uv sync                 # creates .venv from pyproject.toml / uv.lock
+uv sync --extra train   # + wandb for training
+uv run python inference/inference.py --audio examples/chinese_granny.mp3
 ```
 
 ---
@@ -81,25 +71,25 @@ probs.png        # blank vs. max token probability over time
 
 ---
 
-## ## Local Deployment (Web App)
+## Web app
 
-You can run the complete web application (Frontend + FastAPI backend) locally..
-
-From the root directory of the project, run:
-
-```bash
-docker compose up --build
-```
-
-If you are developing the frontend locally without Docker and need to build the production assets manually:
+Log in / sign up, a dashboard with your saved recordings, a "Record" page with draft texts to read aloud
+(or upload a file), and transcription + F0 / mel plots.
 
 ```bash
-cd frontend
-npm install
-npm run build
+cd frontend && npm install && npm run build && cd ..
+uv run uvicorn main:app --port 8000          # http://localhost:8000
+# or: docker compose up --build
 ```
 
-Once the Docker containers are up and running, open your browser and navigate to: http://localhost:8000
+Frontend dev server with hot reload (proxies `/api` to :8000): `cd frontend && npm run dev`.
+
+**Data & encryption.** Accounts, encrypted recordings and results live in `data/web/` (override with `SITONE_DATA_DIR`).
+Each user has a random data key, wrapped with a key derived from their password (scrypt); audio, plots, names and
+transcriptions are stored with AES-256-GCM. The server keeps the unwrapped key only in memory while the user is logged in,
+so a server restart logs everyone out, a forgotten password means unrecoverable data, and the app must run as a
+single worker process. Serve it over HTTPS in production (the session cookie is `Secure` automatically then).
+Settings are in the `web` section of `config.json`.
 
 ## Notes on convergence
 

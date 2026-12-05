@@ -1,0 +1,8 @@
+.auth-card { margin: 48px auto 0; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; animation: fadeUp 0.4s ease both; }
+.auth-title { font-family: var(--serif); font-size: 24px; }
+.auth-card label { display: flex; flex-direction: column; gap: 6px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.auth-card input { font-family: var(--mono); font-size: 14px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 2px; background: #fff8; color: var(--ink); }
+.auth-card input:focus { outline: 2px solid var(--red); outline-offset: -1px; }
+.auth-note { font-size: 12px; color: var(--muted); line-height: 1.5; border-left: 3px solid var(--gold); padding-left: 12px; }
+.link-btn { background: none; border: none; font-family: var(--mono); font-size: 12px; color: var(--muted); cursor: pointer; text-decoration: underline; align-self: flex-start; }
+.link-btn:hover { color: var(--red); }
