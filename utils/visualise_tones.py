@@ -15,8 +15,10 @@ warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 
 def visualize_tones(wav_path, transcript, start_sec=0., end_sec=None, sr=None, syllable_bounds=None,
-                    f0_range=None, gate=None, edge_trim=None, font_path=None, save_prefix=None):
-    # returns waveform and spectrogram figures
+                    f0_range=None, gate=None, edge_trim=None, font_path=None, save_prefix=None,
+                    labels=None, spectrogram_only=False):
+    # returns waveform and spectrogram figures (or only the spectrogram + pYIN F0 figure)
+    # labels: optional (chars, pinyin, tones) lists used instead of parsing hanzi from transcript
     tones_cfg = cfg["tones"]
     plot = tones_cfg["plot"]
     sr = sr or cfg["sample_rate"]
@@ -30,7 +32,7 @@ def visualize_tones(wav_path, transcript, start_sec=0., end_sec=None, sr=None, s
     # highpass removes hum
     y = sosfiltfilt(butter(tones_cfg["highpass_order"], tones_cfg["highpass_hz"], "highpass", fs=sr, output="sos"), y_raw)
 
-    chars, pinyin, tones = parse(transcript)
+    chars, pinyin, tones = labels if labels else parse(transcript)
     font = fm.FontProperties(fname=font_path) if font_path else find_cjk_font()
 
     fmin, fmax = f0_range or f0_range_auto(y, sr, gate)
@@ -54,11 +56,11 @@ def visualize_tones(wav_path, transcript, start_sec=0., end_sec=None, sr=None, s
     width = float(np.clip(plot["width_per_second"] * duration + plot["width_base"], *plot["width_range"]))
     pps = width * plot["usable_width"] * 72 / duration
 
-    figs = (
-        plot_waveform(y_raw, sr, start_sec, end, bounds, chars, pinyin, tones, font, width, pps),
-        plot_spectrogram(y, sr, start_sec, end, bounds, chars, tones, t, f0, f, segs,
-                         (fmin, fmax), font, width, pps),
-    )
+    spec = plot_spectrogram(y, sr, start_sec, end, bounds, chars, tones, t, f0, f, segs,
+                            (fmin, fmax), font, width, pps)
+    if spectrogram_only:
+        return (spec,)
+    figs = (plot_waveform(y_raw, sr, start_sec, end, bounds, chars, pinyin, tones, font, width, pps), spec)
 
     if save_prefix:
         for name, fig in zip(("waveform", "spectrogram"), figs):

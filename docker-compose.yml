@@ -13,5 +13,6 @@ services:
       - ./models:/app/models:z
       - ./utils:/app/utils:z
       - ./config.json:/app/config.json:z
+      - ./data:/app/data:z
     environment:
       - ENV=development

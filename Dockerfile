@@ -16,10 +16,15 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libsndfile1 \
     ffmpeg \
+    fonts-noto-cjk \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# uv: install locked deps, skipping torch/torchaudio (already in the base image)
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+COPY pyproject.toml uv.lock ./
+RUN uv export --frozen --no-dev --no-hashes --no-emit-project \
+        --no-emit-package torch --no-emit-package torchaudio \
+    | uv pip install --system --no-cache -r -
 
 # copy source (volumes will override in dev, but we need them for prod builds)
 COPY . .
