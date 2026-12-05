@@ -1,0 +1,26 @@
+[project]
+name = "si-tone"
+version = "0.1.0"
+description = "Mandarin ASR + tone visualisation, web app"
+readme = "readme.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn>=0.24.0",
+    "python-multipart>=0.0.6",
+    "cryptography>=43.0.0",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "librosa==0.11.0",
+    "soundfile==0.13.1",
+    "pypinyin==0.55.0",
+    "matplotlib>=3.9",
+    "torch>=2.5",
+    "torchaudio>=2.5",
+]
+
+[project.optional-dependencies]
+train = ["wandb"]
+
+[tool.uv]
+package = false

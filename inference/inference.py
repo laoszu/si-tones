@@ -43,7 +43,8 @@ def preprocess(audio_path, sample_rate, n_mels):
         n_mels=n_mels,
     )(waveform_t).squeeze(0).T
 
-    mel = (mel - mel.mean()) / (mel.std() + 1e-9)
+    # must match training (processing/preprocessing.py, aishell_dataset.py): log-mel, no normalisation
+    mel = torch.log(mel + cfg['log_eps'])
     return mel, waveform_t, sr
 
 def greedy_decode(lp, length, blank_id):
@@ -55,9 +56,9 @@ def greedy_decode(lp, length, blank_id):
         prev = idx
     return collapsed, raw_ids
 
-def to_b64(fig):
+def to_b64(fig, dpi=None):
     buff = io.BytesIO()
-    fig.savefig(buff, format='png', dpi=INF['dpi'], bbox_inches='tight')
+    fig.savefig(buff, format='png', dpi=dpi or INF['dpi'], bbox_inches='tight')
     buff.seek(0)
     plt.close(fig)
     return base64.b64encode(buff.read()).decode('utf-8')
@@ -103,7 +104,32 @@ def load_model():
     _model.load_state_dict(ckpt['model'])
     _model.eval()
 
-def run_inference(audio_bytes: bytes) -> str:
+def tone_plot(audio_bytes, predicted, reference):
+    """Spectrogram with pYIN F0 contour and per-syllable tone colouring (base64 PNG, or None)."""
+    from utils.cer import base_and_tone
+    from utils.visualise_tones import visualize_tones
+
+    labels = None
+    if not reference:   # no reference text: label the syllables with the model's own prediction
+        syls = predicted.split()
+        if not syls:
+            return None
+        labels = (syls, [base_and_tone(x)[0] for x in syls], [base_and_tone(x)[1] for x in syls])
+
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
+        tmp.write(audio_bytes)
+        path = tmp.name
+    try:
+        fig, = visualize_tones(path, reference, labels=labels, spectrogram_only=True)
+        return to_b64(fig, cfg['tones']['plot']['dpi'] // 2)
+    except Exception as e:
+        print('tone plot failed:', repr(e))
+        return None
+    finally:
+        os.unlink(path)
+
+def run_inference(audio_bytes: bytes, reference: str = '') -> dict:
+    # reference: hanzi text the user was supposed to read (optional); used for syllable segmentation
     if _model is None:
         load_model()
 
@@ -126,26 +152,7 @@ def run_inference(audio_bytes: bytes) -> str:
     collapsed, _ = greedy_decode(log_probs[0], mel_lengths[0].item(), blank_id)
     predicted = _tokenizer.decode(collapsed)
 
-    wave_np = waveform.squeeze().numpy()
-    f0 = extract_pitch(wave_np, sr)
-
-    t_wave = np.arange(len(wave_np)) / sr
-    t_f0 = np.arange(len(f0)) * HOP / sr
-
-    fig, ax1 = plt.subplots(figsize=INF['figsize'])
-
-    ax1.plot(t_wave, wave_np, linewidth=0.4, color='steelblue', alpha=0.6, label='waveform')
-    ax1.set_ylabel('Amplitude', color='steelblue')
-    ax1.set_xlabel('Time (s)')
-
-    ax2 = ax1.twinx()
-    ax2.plot(t_f0, f0, linewidth=1.5, color='orangered', label='F0 (pitch)')
-    ax2.set_ylabel('Frequency (Hz)', color='orangered')
-    ax2.set_ylim(*INF['pitch_ylim'])
-
-    ax1.set_title('Waveform + Pitch (F0)')
-    fig.legend(loc='upper right')
-    wav_img = to_b64(fig)
+    pitch_img = tone_plot(audio_bytes, predicted, reference)
 
     fig, ax = plt.subplots(figsize=INF['figsize'])
     ax.imshow(mel.T.numpy(), aspect='auto', origin='lower', cmap='viridis')
@@ -157,6 +164,6 @@ def run_inference(audio_bytes: bytes) -> str:
 
     return {
         "trans": predicted if predicted else '(blank)',
-        "wav": wav_img,
+        "pitch": pitch_img,
         "mel": mel_img
     }

@@ -216,5 +216,16 @@
             2000
         ],
         "mel_sample": 300
+    },
+    "web": {
+        "data_dir": "data/web",
+        "session_ttl_hours": 12,
+        "max_upload_mb": 30,
+        "min_password_len": 8,
+        "scrypt_n": 16384,
+        "scrypt_r": 8,
+        "scrypt_p": 1,
+        "max_login_attempts": 8,
+        "lockout_seconds": 300
     }
 }

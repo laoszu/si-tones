@@ -17,9 +17,9 @@
 
 body { background: var(--paper); color: var(--ink); font-family: var(--mono); min-height: 100vh; }
 
-.shell { max-width: 720px; margin: 0 auto; padding: 0 24px 60px; display: flex; flex-direction: column; min-height: 100vh; }
+.shell { max-width: 760px; margin: 0 auto; padding: 0 24px 60px; display: flex; flex-direction: column; min-height: 100vh; }
 
-.header { display: flex; align-items: center; gap: 20px; padding: 40px 0 32px; border-bottom: 2px solid var(--ink); }
+.header { flex-wrap: wrap; display: flex; align-items: center; gap: 20px; padding: 40px 0 32px; border-bottom: 2px solid var(--ink); }
 .logo-mark { font-family: var(--serif); font-size: 56px; line-height: 1; color: var(--red); flex-shrink: 0; user-select: none; }
 .header-text { flex: 1; }
 .site-title { font-family: var(--serif); font-size: 32px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink); line-height: 1; }

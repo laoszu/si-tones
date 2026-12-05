@@ -70,3 +70,22 @@
 
 .viz-block { display: flex; flex-direction: column; gap: 8px; }
 .viz-img { width: 100%; border-radius: 2px; border: 1px solid var(--border); }
+.prompt-card { background: var(--panel); border: 1px solid var(--border); padding: 20px 24px; border-radius: 2px; display: flex; flex-direction: column; gap: 10px; }
+.prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.prompt-head .trans-label { margin: 0; }
+.prompt-select { font-family: var(--mono); font-size: 12px; padding: 6px 8px; border: 1px solid var(--border); background: var(--paper); color: var(--ink); border-radius: 2px; max-width: 100%; }
+.prompt-text { font-family: var(--serif); font-size: 24px; line-height: 1.7; }
+.prompt-pinyin { font-size: 13px; color: var(--red); line-height: 1.6; }
+.prompt-en { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+.rec-row { display: flex; align-items: center; gap: 16px; }
+.btn-rec { font-family: var(--mono); font-size: 14px; letter-spacing: 0.08em; padding: 12px 24px; background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 2px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background 0.18s, color 0.18s; }
+.btn-rec:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+.btn-rec:disabled { opacity: 0.35; cursor: default; }
+.btn-rec.on { background: var(--red); border-color: var(--red); color: var(--paper); }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
+.btn-rec.on .rec-dot { background: var(--paper); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+.score-toggle { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.score-toggle input { accent-color: var(--red); }
